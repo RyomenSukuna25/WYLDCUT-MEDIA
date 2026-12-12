@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),clamp=(p,a=0,b=1)=>Math.min(b,Math.max(a,p)),range=(p,a,b)=>clamp((p-a)/(b-a)),ease=p=>p*p*(3-2*p),lerp=(a,b,t)=>a+(b-a)*t;
 const root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('#motion-toggle'),sections=$$('[data-scene]'),track=$('.work-track'),workCards=$$('.work-card'),serviceCards=$$('.service-card'),serviceTabs=$$('.service-tabs button'),reelImages=$$('.reel-images img'),processSteps=$$('.process-steps article');
-const optics=[['01 / FOCUS','Ideas<br>in focus.','Every strong image starts with an intentional point of view.'],['02 / APERTURE','Open up<br>possibility.','Creative direction shapes what is seen, what is felt, and what stays with us.'],['03 / EXPOSURE','Bring it<br>to light.','Production turns an idea into something people can see.']];
+const optics=[['01 / THE CAMERA','Ideas<br>in focus.','Every strong image starts with an intentional point of view.'],['02 / THE COMPONENTS','Open up<br>possibility.','Optics, imaging and engineering come together to shape every frame.'],['03 / THE CRAFT','Bring it<br>to light.','Precision behind the camera makes every creative decision visible.']];
 const frames={},state={},triggers=[];let motion=!mq.matches,scheduled=0,drag=null,serviceIndex=-1,workIndex=-1,opticIndex=-1,menuOpen=false,reelIndex=-1,manualMontage=0,lastNow=performance.now(),prevScroll=scrollY;
 const hasGSAP=!!(window.gsap&&window.ScrollTrigger);root.dataset.motionEngine=hasGSAP?'gsap-scrolltrigger':'native-fallback';if(hasGSAP)gsap.registerPlugin(ScrollTrigger);
 const set=(el,styles)=>{if(el)Object.assign(el.style,styles);};
@@ -54,9 +54,14 @@ function render(name,p){
  });
  }
  if(name==='optics'){
- const i=Math.min(2,Math.floor(p*3));activateOptic(i);const t=(p*3)%1;
- set($('.optic-copy'),{opacity:String(.85+.15*Math.sin(t*Math.PI))});
- $('.optics-world').style.setProperty('--iris',(p*330)+'deg');
+ const i=p<.32?0:p<.74?1:2;activateOptic(i);
+ const split=ease(range(p,.20,.76)),transition=ease(range(p,.13,.30));
+ const art=$('.camera-art');
+ art.style.setProperty('--split',String(split));art.style.setProperty('--transition',String(transition));
+ const offsets=[37,25,16,7,-4,-15,-27];
+ $$('.camera-part').forEach((part,j)=>{part.style.transform='translate3d('+((1-split)*offsets[j])+'%,0,0)';});
+ set($('.camera-assembled'),{opacity:String(1-transition),transform:'scale('+(1-.035*transition)+')'});
+ set($('.camera-exploded'),{opacity:String(transition)});
  }
  if(name==='process'){
  $('.process-line i').style.transform='scaleX('+p+')';

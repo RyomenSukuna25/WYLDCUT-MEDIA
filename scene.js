@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-const root=document.documentElement,hosts={opening:document.querySelector('#hero-world'),optics:document.querySelector('#optics-world'),finale:document.querySelector('#footer-world')};
+const root=document.documentElement,hosts={opening:document.querySelector('#hero-world'),finale:document.querySelector('#footer-world')};
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const motion=()=>window.wyldcutMotion??{enabled:false,frames:{},velocity:0};
 let renderer,raf=0,active='',last=0,pixelCap=Math.min(devicePixelRatio,1.5),slow=0,fast=0,sceneProgress=0,mouse=new THREE.Vector2(0,0),targetMouse=new THREE.Vector2(0,0),disposed=false;
