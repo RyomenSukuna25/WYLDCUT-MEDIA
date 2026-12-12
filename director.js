@@ -13,6 +13,27 @@ const isNear=el=>{const r=el.getBoundingClientRect();return r.bottom>-innerHeigh
 const videoVisible=new Set();
 function videoControl(el,visible){if(!el)return;const should=visible&&motion&&!document.hidden;if(should){if(!el.getAttribute('src')&&!el.dataset.failed)el.src=el.dataset.src;if(!el.dataset.failed&&el.paused)el.play().catch(()=>{});videoVisible.add(el);}else{el.pause();videoVisible.delete(el);}}
 $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ready'));v.addEventListener('error',()=>{v.dataset.failed='1';v.classList.remove('ready');});});
+// Keep the existing hero footage looping even when scroll animation is idle.
+const heroVideo=$('#hero-video'),heroSection=$('#home');
+let heroRetryAt=0,heroPlayPending=false;
+function maintainHero(){
+ const r=heroSection.getBoundingClientRect();
+ const visible=motion&&!document.hidden&&r.bottom>0&&r.top<innerHeight&&Number($('.hero-film').style.opacity||0)>.15;
+ if(!visible){heroVideo.pause();return;}
+ heroVideo.loop=true;heroVideo.muted=true;heroVideo.playsInline=true;
+ if(heroVideo.error||heroVideo.dataset.failed){
+  if(Date.now()<heroRetryAt)return;
+  heroRetryAt=Date.now()+5000;delete heroVideo.dataset.failed;
+  heroVideo.src=heroVideo.dataset.src;heroVideo.load();
+ }
+ if(!heroVideo.getAttribute('src'))heroVideo.src=heroVideo.dataset.src;
+ if(heroVideo.ended)heroVideo.currentTime=0;
+ if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;heroVideo.play().catch(()=>{}).finally(()=>{heroPlayPending=false;});}
+}
+setInterval(maintainHero,750);
+heroVideo.addEventListener('ended',maintainHero);
+document.addEventListener('visibilitychange',maintainHero);
+window.addEventListener('pageshow',maintainHero);
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
@@ -29,7 +50,7 @@ function render(name,p){
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
- const section=$('#home');videoControl($('#mark-video'),markAlpha>.2&&isNear(section));videoControl($('#hero-video'),heroAlpha>.15&&isNear(section));
+ const section=$('#home');videoControl($('#mark-video'),markAlpha>.2&&isNear(section));maintainHero();
  }
  if(name==='reel'){
  const spread=ease(range(p,.08,.67)),p2=ease(range(p,.65,1)),base=phone?45:30;
