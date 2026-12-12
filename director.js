@@ -15,44 +15,22 @@ function videoControl(el,visible){if(!el)return;const should=visible&&motion&&!d
 $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ready'));v.addEventListener('error',()=>{v.dataset.failed='1';v.classList.remove('ready');});});
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
-let heroPlayPending=false,heroLocalReady=false;
-heroVideo.defaultMuted=true;heroVideo.muted=true;heroVideo.autoplay=true;heroVideo.loop=true;heroVideo.playsInline=true;
-function maintainHero(){
- const r=heroSection.getBoundingClientRect();
- if(document.hidden||r.bottom<=0||r.top>=innerHeight){if(!heroVideo.paused)heroVideo.pause();return;}
- if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;heroVideo.play().catch(()=>{}).finally(()=>{heroPlayPending=false;});}
-}
-fetch(heroVideo.dataset.src,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('video fetch');return r.blob();}).then(blob=>{
- if(!blob.size)return;
- const url=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));
- heroVideo.src=url;heroVideo.muted=true;heroVideo.load();heroLocalReady=true;maintainHero();
-}).catch(()=>{maintainHero();});
-maintainHero();
-setInterval(maintainHero,500);
-heroVideo.addEventListener('canplay',maintainHero);
-heroVideo.addEventListener('ended',()=>{heroVideo.currentTime=0;maintainHero();});
-window.addEventListener('load',maintainHero);
-window.addEventListener('pageshow',maintainHero);
-document.addEventListener('visibilitychange',maintainHero);
 const reelPreview=$('#reel-preview');
-if(reelPreview){
- reelPreview.defaultMuted=true;reelPreview.muted=true;reelPreview.loop=true;reelPreview.playsInline=true;
- let pending=false;
- function maintainReel(){
-  const r=reelPreview.getBoundingClientRect();
-  const visible=!document.hidden&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&!$('#reel-dialog').open;
-  if(!visible){if(!reelPreview.paused)reelPreview.pause();return;}
-  if(reelPreview.paused&&!pending){pending=true;reelPreview.play().catch(()=>{}).finally(()=>{pending=false;});}
- }
- reelPreview.addEventListener('playing',()=>{reelPreview.style.opacity='1';});
- reelPreview.addEventListener('canplay',maintainReel);
- reelPreview.addEventListener('ended',()=>{reelPreview.currentTime=0;maintainReel();});
- document.addEventListener('visibilitychange',maintainReel);
- window.addEventListener('scroll',maintainReel,{passive:true});
- window.addEventListener('pageshow',maintainReel);
- setInterval(maintainReel,500);
- maintainReel();
-}
+const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
+function tryBackground(v){v.defaultMuted=true;v.muted=true;v.playsInline=true;v.autoplay=true;v.loop=true;if(v.paused)v.play().catch(()=>{});}
+function maintainHero(){}
+backgroundVideos.forEach(v=>{
+ v.controls=false;
+ v.addEventListener('canplay',()=>tryBackground(v));
+});
+if(reelPreview)reelPreview.style.opacity='1';
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)tryBackground(e.target);});});
+backgroundVideos.forEach(v=>{observer.observe(v);tryBackground(v);});
+window.addEventListener('pageshow',()=>backgroundVideos.forEach(tryBackground));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)backgroundVideos.forEach(tryBackground);});
+function unlockBackground(){backgroundVideos.forEach(tryBackground);}
+document.addEventListener('click',unlockBackground,{capture:true,once:true});
+document.addEventListener('keydown',unlockBackground,{capture:true,once:true});
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
