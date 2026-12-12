@@ -34,6 +34,25 @@ heroVideo.addEventListener('ended',()=>{heroVideo.currentTime=0;maintainHero();}
 window.addEventListener('load',maintainHero);
 window.addEventListener('pageshow',maintainHero);
 document.addEventListener('visibilitychange',maintainHero);
+const reelPreview=$('#reel-preview');
+if(reelPreview){
+ reelPreview.defaultMuted=true;reelPreview.muted=true;reelPreview.loop=true;reelPreview.playsInline=true;
+ let pending=false;
+ function maintainReel(){
+  const r=reelPreview.getBoundingClientRect();
+  const visible=!document.hidden&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&!$('#reel-dialog').open;
+  if(!visible){if(!reelPreview.paused)reelPreview.pause();return;}
+  if(reelPreview.paused&&!pending){pending=true;reelPreview.play().catch(()=>{}).finally(()=>{pending=false;});}
+ }
+ reelPreview.addEventListener('playing',()=>{reelPreview.style.opacity='1';});
+ reelPreview.addEventListener('canplay',maintainReel);
+ reelPreview.addEventListener('ended',()=>{reelPreview.currentTime=0;maintainReel();});
+ document.addEventListener('visibilitychange',maintainReel);
+ window.addEventListener('scroll',maintainReel,{passive:true});
+ window.addEventListener('pageshow',maintainReel);
+ setInterval(maintainReel,500);
+ maintainReel();
+}
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
