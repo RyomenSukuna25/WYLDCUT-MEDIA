@@ -15,32 +15,25 @@ function videoControl(el,visible){if(!el)return;const should=visible&&motion&&!d
 $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ready'));v.addEventListener('error',()=>{v.dataset.failed='1';v.classList.remove('ready');});});
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
-let heroRetryAt=0,heroPlayPending=false,heroLastTime=-1,heroLastAdvance=Date.now(),heroAttempt=0;
+let heroPlayPending=false,heroLocalReady=false;
+heroVideo.defaultMuted=true;heroVideo.muted=true;heroVideo.autoplay=true;heroVideo.loop=true;heroVideo.playsInline=true;
 function maintainHero(){
- const r=heroSection.getBoundingClientRect(),now=Date.now();
- const visible=motion&&!document.hidden&&r.bottom>0&&r.top<innerHeight;
- if(!visible){heroVideo.pause();heroLastAdvance=now;heroLastTime=-1;return;}
- heroVideo.loop=true;heroVideo.muted=true;heroVideo.playsInline=true;heroVideo.preload='auto';
- if(Math.abs(heroVideo.currentTime-heroLastTime)>.03){heroLastTime=heroVideo.currentTime;heroLastAdvance=now;}
- const stalled=heroVideo.readyState>=3&&!heroVideo.paused&&!heroVideo.seeking&&now-heroLastAdvance>15000;
- if((heroVideo.error||heroVideo.dataset.failed||stalled)&&now>=heroRetryAt){
-  heroRetryAt=now+10000;heroLastAdvance=now;delete heroVideo.dataset.failed;
-  heroPlayPending=false;heroAttempt++;
-  heroVideo.src=heroVideo.dataset.src;heroVideo.load();
- }
- if(!heroVideo.getAttribute('src'))heroVideo.src=heroVideo.dataset.src;
- if(heroVideo.ended)heroVideo.currentTime=0;
- if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;const attempt=++heroAttempt;heroVideo.play().catch(()=>{}).finally(()=>{if(attempt===heroAttempt)heroPlayPending=false;});}
+ const r=heroSection.getBoundingClientRect();
+ if(document.hidden||r.bottom<=0||r.top>=innerHeight){if(!heroVideo.paused)heroVideo.pause();return;}
+ if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;heroVideo.play().catch(()=>{}).finally(()=>{heroPlayPending=false;});}
 }
-heroVideo.autoplay=true;heroVideo.defaultMuted=true;heroVideo.muted=true;heroVideo.preload='auto';
+fetch(heroVideo.dataset.src,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('video fetch');return r.blob();}).then(blob=>{
+ if(!blob.size)return;
+ const url=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));
+ heroVideo.src=url;heroVideo.muted=true;heroVideo.load();heroLocalReady=true;maintainHero();
+}).catch(()=>{maintainHero();});
 maintainHero();
-setInterval(maintainHero,750);
-window.addEventListener('load',maintainHero);
+setInterval(maintainHero,500);
 heroVideo.addEventListener('canplay',maintainHero);
-heroVideo.addEventListener('pause',()=>setTimeout(maintainHero,100));
-heroVideo.addEventListener('ended',maintainHero);
-document.addEventListener('visibilitychange',maintainHero);
+heroVideo.addEventListener('ended',()=>{heroVideo.currentTime=0;maintainHero();});
+window.addEventListener('load',maintainHero);
 window.addEventListener('pageshow',maintainHero);
+document.addEventListener('visibilitychange',maintainHero);
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
