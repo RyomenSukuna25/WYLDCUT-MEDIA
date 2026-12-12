@@ -28,54 +28,6 @@ if(renderer){
  for(let i=0;i<9;i++){const pivot=new THREE.Group(),a=i/9*Math.PI*2;pivot.position.set(Math.cos(a)*1.03,Math.sin(a)*1.03,0);iris.add(pivot);const b=addMesh(pivot,bladeGeo,i%2===0?metal:black);b.rotation.z=Math.PI*.76;blades.push({pivot,a});}
  const glass=new THREE.Group();rig.add(glass);const lens=addMesh(glass,new THREE.SphereGeometry(.95,48,24),optical,0,0,.91);lens.scale.z=.19;ring(glass,.96,.024,.91,edge);const highlight=addMesh(glass,new THREE.SphereGeometry(.74,40,16),new THREE.MeshPhysicalMaterial({color:0x415a6b,metalness:.4,roughness:.15,transparent:true,opacity:.5,clearcoat:1}),0,0,.99);highlight.scale.z=.12;
  const dialCanvas=document.createElement('canvas');dialCanvas.width=1024;dialCanvas.height=128;const dctx=dialCanvas.getContext('2d');dctx.fillStyle='#121517';dctx.fillRect(0,0,1024,128);dctx.fillStyle='#b6bdc3';dctx.font='30px monospace';for(let i=0;i<16;i++){const x=i*64;dctx.fillRect(x,5,2,i%4===0?25:14);if(i%2===0)dctx.fillText(['T1.4','2','2.8','4','5.6','8','11','16'][i/2],x+5,65);}const dialTex=new THREE.CanvasTexture(dialCanvas);dialTex.colorSpace=THREE.SRGBColorSpace;const dialMat=new THREE.MeshStandardMaterial({map:dialTex,metalness:.35,roughness:.48});const dial=addMesh(barrel,new THREE.CylinderGeometry(1.735,1.735,.18,96,1,true),dialMat,0,0,-.15);dial.rotation.x=Math.PI/2;
-
- // Original cinema-camera model: a compact modular production rig, not a branded replica.
- const cinema=new THREE.Group();stage.add(cinema);cinema.visible=false;
- const bodyMat=new THREE.MeshStandardMaterial({color:0x24272a,roughness:.77,metalness:.19});
- const rubber=new THREE.MeshStandardMaterial({color:0x111213,roughness:.96,metalness:.02});
- const machined=new THREE.MeshStandardMaterial({color:0x42464a,roughness:.42,metalness:.78});
- const screwMat=new THREE.MeshStandardMaterial({color:0x85888a,roughness:.5,metalness:.85});
- function box(parent,w,h,d,x,y,z,mat=bodyMat,r=.045){
- const sh=new THREE.Shape(),a=w/2,b=h/2,t=Math.min(r,a*.4,b*.4);
- sh.moveTo(-a+t,-b);sh.lineTo(a-t,-b);sh.quadraticCurveTo(a,-b,a,-b+t);sh.lineTo(a,b-t);sh.quadraticCurveTo(a,b,a-t,b);sh.lineTo(-a+t,b);sh.quadraticCurveTo(-a,b,-a,b-t);sh.lineTo(-a,-b+t);sh.quadraticCurveTo(-a,-b,-a+t,-b);
- const geo=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.01,d-.025),bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2,curveSegments:4});geo.translate(0,0,-(d-.025)/2);return addMesh(parent,geo,mat,x,y,z);}
- function cyl(parent,r,depth,x,y,z,mat=machined){const m=addMesh(parent,new THREE.CylinderGeometry(r,r,depth,64),mat,x,y,z);m.rotation.x=Math.PI/2;return m;}
- function rod(parent,a,b,r,mat=machined){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),d=q.clone().sub(p);const m=addMesh(parent,new THREE.CylinderGeometry(r,r,d.length(),20),mat);m.position.copy(p.add(q).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;}
- box(cinema,2.03,1.84,2.15,0,0,-.64);box(cinema,1.92,1.75,.15,0,0,.49,machined);box(cinema,1.8,1.68,.1,0,0,-1.75,black);
- box(cinema,2.18,.18,2.55,0,-1.02,-.52,machined);
- box(cinema,1.9,.13,1.55,0,1,-.65,machined);
- for(let i=0;i<7;i++){const z=-1.42+i*.225;box(cinema,.085,.09,1.37,-1.025,.55,z,black,.012).rotation.y=Math.PI/2;}
- // Side cooling fins and fasteners.
- for(let i=0;i<8;i++)box(cinema,.035,.38,.075,1.035,.46,-1.42+i*.16,rubber,.008);
- for(const x of [-.83,.83])for(const y of [-.7,.7]){const f=cyl(cinema,.047,.025,x,y,.59,screwMat);box(cinema,.058,.011,.018,x,y,.61,black,.003);}
- // Lens mount, calibrated focus and iris rings, glass.
- cyl(cinema,.77,.19,0,0,.62,machined);cyl(cinema,.73,.24,0,0,.79,black);cyl(cinema,.68,.58,0,0,1.17,rubber);
- for(const z of [.92,1.35,1.72]){cyl(cinema,.755,.23,0,0,z,machined);for(let i=0;i<60;i++){const a=i*Math.PI/30;const k=addMesh(cinema,new THREE.BoxGeometry(.033,.06,.22),rubber,Math.cos(a)*.756,Math.sin(a)*.756,z);k.rotation.z=a-Math.PI/2;}}
- cyl(cinema,.69,.38,0,0,1.97,bodyMat);ring(cinema,.665,.025,2.16,machined);ring(cinema,.58,.018,2.175,red);
- const frontGlass=addMesh(cinema,new THREE.SphereGeometry(.58,48,24),optical,0,0,2.16);frontGlass.scale.z=.13;
- const innerGlass=addMesh(cinema,new THREE.SphereGeometry(.46,48,20),new THREE.MeshPhysicalMaterial({color:0x293c43,metalness:.18,roughness:.09,clearcoat:1}),0,0,2.12);innerGlass.scale.z=.12;
- // Matte box, open center, square hood and top flag.
- const matte=new THREE.Group();cinema.add(matte);matte.position.z=2.32;
- box(matte,1.95,.22,.35,0,.83,0,rubber);box(matte,1.95,.22,.35,0,-.83,0,rubber);
- box(matte,.22,1.48,.35,-.865,0,0,rubber);box(matte,.22,1.48,.35,.865,0,0,rubber);
- const flag=box(matte,1.96,.07,.65,0,1.02,.18,black);flag.rotation.x=-.25;
- // Shoulder rails, baseplate, battery, top handle, monitor arm.
- for(const x of [-.53,.53])rod(cinema,[x,-1.19,-1.82],[x,-1.19,2.22],.066,machined);
- box(cinema,1.46,.18,.52,0,-1.05,1.28,black);box(cinema,1.56,1.38,.62,0,-.06,-2.09,rubber);
- box(cinema,1.47,.17,.8,0,.72,-2.02,machined);for(let i=0;i<5;i++)box(cinema,.9,.035,.025,0,-.47+i*.16,-2.408,bodyMat,.005);
- box(cinema,.39,.44,.42,0,1.19,-1.21,machined);box(cinema,.39,.44,.42,0,1.19,.21,machined);
- box(cinema,.43,.23,1.95,0,1.47,-.47,rubber,.1);
- for(let i=0;i<5;i++)box(cinema,.035,.19,.07,.221,1.47,-1.18+i*.26,bodyMat,.008);
- rod(cinema,[.48,1.02,-.8],[1.27,1.53,-.57],.065);rod(cinema,[1.27,1.53,-.57],[1.27,1.83,-.45],.065);
- const monitor=new THREE.Group();cinema.add(monitor);monitor.position.set(1.27,1.9,-.42);monitor.rotation.y=-.25;monitor.rotation.x=-.08;
- box(monitor,1.24,.83,.15,0,0,0,rubber,.045);
- const sc=document.createElement('canvas');sc.width=512;sc.height=320;const cx=sc.getContext('2d');cx.fillStyle='#10171c';cx.fillRect(0,0,512,320);const grd=cx.createLinearGradient(0,0,512,320);grd.addColorStop(0,'#45565a');grd.addColorStop(1,'#111b20');cx.fillStyle=grd;cx.fillRect(15,32,482,250);cx.strokeStyle='#aab5b3';cx.lineWidth=1;cx.strokeRect(40,53,432,208);cx.beginPath();cx.moveTo(256,135);cx.lineTo(256,180);cx.moveTo(235,157);cx.lineTo(277,157);cx.stroke();cx.fillStyle='#d4d9d6';cx.font='19px monospace';cx.fillText('24 FPS   180°   ISO 800',16,24);cx.fillText('4K   /   STANDBY',16,309);const st=new THREE.CanvasTexture(sc);st.colorSpace=THREE.SRGBColorSpace;
- addMesh(monitor,new THREE.PlaneGeometry(1.1,.69),new THREE.MeshBasicMaterial({map:st}),0,0,.081);
- // Side status display and controls on the operator-facing panel.
- const label=document.createElement('canvas');label.width=512;label.height=256;const lc=label.getContext('2d');lc.fillStyle='#202326';lc.fillRect(0,0,512,256);lc.fillStyle='#d3d6d7';lc.font='bold 40px Arial';lc.fillText('CINEMA',22,62);lc.font='21px monospace';lc.fillText('PRODUCTION SYSTEM',22,100);lc.fillStyle='#131719';lc.fillRect(22,125,260,85);lc.fillStyle='#a5b9ac';lc.fillText('24.00  /  4K',34,158);lc.fillText('STBY  800',34,192);const lt=new THREE.CanvasTexture(label);lt.colorSpace=THREE.SRGBColorSpace;
- const side=addMesh(cinema,new THREE.PlaneGeometry(1.53,.77),new THREE.MeshStandardMaterial({map:lt,roughness:.83}),1.031,-.22,-.63);side.rotation.y=Math.PI/2;
- for(let i=0;i<4;i++){const m=cyl(cinema,.055,.034,1.055,-.65,-1.21+i*.22,i===0?red:rubber);m.rotation.y=Math.PI/2;}
-
  const filmGroup=new THREE.Group();stage.add(filmGroup);
  const filmCanvas=document.createElement('canvas');filmCanvas.width=512;filmCanvas.height=256;const fctx=filmCanvas.getContext('2d');fctx.fillStyle='#141719';fctx.fillRect(0,0,512,256);fctx.strokeStyle='#a5acb0';fctx.lineWidth=2;fctx.strokeRect(45,34,422,188);for(let i=0;i<13;i++){fctx.clearRect(8+i*39,7,23,15);fctx.clearRect(8+i*39,234,23,15);}const fgrad=fctx.createLinearGradient(50,35,460,220);fgrad.addColorStop(0,'#8c9699');fgrad.addColorStop(.6,'#20282a');fgrad.addColorStop(1,'#090b0d');fctx.fillStyle=fgrad;fctx.fillRect(47,36,418,184);fctx.strokeStyle='#c0c7c8';fctx.strokeRect(100,62,310,132);fctx.beginPath();fctx.moveTo(256,42);fctx.lineTo(256,214);fctx.moveTo(55,128);fctx.lineTo(458,128);fctx.stroke();fctx.fillStyle='#dce0df';fctx.font='17px monospace';fctx.fillText('WYLDCUT / FRAME STUDY',65,203);const filmTex=new THREE.CanvasTexture(filmCanvas);filmTex.colorSpace=THREE.SRGBColorSpace;const filmMat=new THREE.MeshStandardMaterial({map:filmTex,transparent:true,alphaTest:.2,side:THREE.DoubleSide,metalness:.2,roughness:.44});const frames=[];for(let i=0;i<8;i++){const g=new THREE.Group();filmGroup.add(g);addMesh(g,new THREE.PlaneGeometry(1.5,.75),filmMat);frames.push(g);}
  const count=innerWidth<=720?3500:7000,src=new Float32Array(count*3),dst=new Float32Array(count*3),seed=new Float32Array(count);
@@ -90,19 +42,12 @@ if(renderer){
  function choose(){if(!motion().enabled||document.hidden)return '';let best='',score=0;for(const [name,h] of Object.entries(hosts)){const r=h.getBoundingClientRect(),visible=Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top));if(visible>score&&r.width>0&&(name!=='opening'||(motion().frames.opening??0)>.08&&(motion().frames.opening??0)<.72)){best=name;score=visible;}}return score>innerHeight*.15?best:'';}
  function resize(){if(!active)return;const h=hosts[active],w=h.clientWidth,he=h.clientHeight;if(w<1||he<1)return;const need=renderer.getPixelRatio()!==pixelCap;if(need)renderer.setPixelRatio(pixelCap);const size=renderer.getSize(new THREE.Vector2());if(size.x!==w||size.y!==he||need)renderer.setSize(w,he,false);camera.aspect=w/he;camera.updateProjectionMatrix();particleCamera.aspect=w/he;particleCamera.updateProjectionMatrix();uniforms.uRatio.value=pixelCap;}
  function render(now){raf=0;if(disposed)return;const current=choose();attach(current);if(!current)return;const dt=last?Math.min(80,now-last):16;last=now;const s=motion(),p=clamp(s.frames[current]??0);sceneProgress=mix(sceneProgress,p,1-Math.pow(.001,dt/1000));mouse.lerp(targetMouse,1-Math.pow(.005,dt/1000));resize();const phone=innerWidth<=720;
- cinema.visible=current==='opening';rig.visible=current==='optics';filmGroup.visible=false;
- if(current==='finale'){const q=ease(clamp((sceneProgress-.05)/.78));uniforms.uMorph.value=logoReady?q:0;uniforms.uTime.value=now/1000;uniforms.uPointer.value.set(99,99);particleCamera.position.set(mouse.x*.2,mouse.y*.15,phone?12.8:9);particleCamera.lookAt(0,0,0);renderer.render(particleScene,particleCamera);}
- else if(current==='opening'){
- const p=sceneProgress,move=ease(clamp((p-.24)/.23)),exit=ease(clamp((p-.49)/.16));
- const angle=mix(.88,.30,move);cinema.position.set(0,-.10,0);cinema.rotation.set(-.04,0,0);
- const distance=mix(phone?11.5:9.6,phone?9.2:7.8,move)-exit*1.5;
- camera.position.set(Math.sin(angle)*distance+mouse.x*.055,2.25-move*.8+mouse.y*.045,Math.cos(angle)*distance);
- camera.lookAt(0,.25,.15);renderer.render(stage,camera);
- }
- else {let explode,focus,spin,camX,camY,camZ;const q=sceneProgress;explode=ease(clamp((q-.18)/.31))*(1-ease(clamp((q-.72)/.28)))*1.02;focus=.25+.55*Math.sin(q*Math.PI);spin=q*1.2;camX=phone?0:-1.35;camY=phone?.1:.25;camZ=phone?9.8:8.8;rig.position.set(phone?0:1.45,phone?.05:0,0);filmGroup.visible=false;
- rig.rotation.set(.14+mouse.y*.065+Math.sin(spin)*.16,Math.sin(spin)*.38+mouse.x*.065,-.09+Math.sin(spin*.7)*.2);barrel.position.z=-explode*.8;assemblies.forEach(({g,z},i)=>{g.position.z=z+explode*(i+.8)*.55;g.rotation.z=explode*(i+1)*.24;});glass.position.z=explode*2.25;iris.position.z=.19+explode*.6;iris.rotation.z=spin*.4;blades.forEach(({pivot,a})=>{pivot.rotation.z=a+Math.PI*.18+focus*.95;});filmGroup.rotation.y=spin*.55;frames.forEach((g,i)=>{const a=i/frames.length*Math.PI*2+spin;g.position.set(Math.cos(a)*3.3+(phone?0:1.4),Math.sin(a)*1.6,(i%2?-.8:1.1)+Math.sin(a)*.7);g.rotation.set(.15,Math.sin(a)*.65,a*.15);g.scale.setScalar(.75+explode*.23);});filmGroup.visible=filmGroup.visible&&explode>.18;camera.position.set(camX+mouse.x*.09,camY+mouse.y*.08,camZ);camera.lookAt(phone?0:current==='optics'?.2:0,0,0);renderer.render(stage,camera);}
+ if(current==='finale'){const q=ease(clamp((sceneProgress-.05)/.78));uniforms.uMorph.value=logoReady?q:0;uniforms.uTime.value=now/1000;uniforms.uPointer.value.set(mouse.x*4.5,mouse.y*2.5);particleCamera.position.set(mouse.x*.2,mouse.y*.15,phone?12.8:9);particleCamera.lookAt(0,0,0);renderer.render(particleScene,particleCamera);}
+ else {let explode,focus,spin,camX,camY,camZ;if(current==='opening'){const q=clamp((sceneProgress-.12)/.55);explode=.05+.36*Math.sin(q*Math.PI);focus=ease(clamp(q*1.5));spin=.35+q*.65;camX=0;camY=0;camZ=mix(phone?8.7:7.1,1.4,ease(q));rig.position.set(0,0,0);filmGroup.visible=false;}
+ else {const q=sceneProgress;explode=ease(clamp((q-.12)/.35))*(1-ease(clamp((q-.72)/.28)))*1.2;focus=.25+.7*Math.sin(q*Math.PI);spin=q*2.1;camX=phone?0:-2.1;camY=phone?.1:.2;camZ=phone?9.8:8.5;rig.position.set(phone?0:1.45,phone?.05:0,0);filmGroup.visible=true;}
+ rig.rotation.set(.14+mouse.y*.16+Math.sin(spin)*.16,Math.sin(spin)*.75+mouse.x*.19,-.09+Math.sin(spin*.7)*.2);barrel.position.z=-explode*.8;assemblies.forEach(({g,z},i)=>{g.position.z=z+explode*(i+.8)*.55;g.rotation.z=explode*(i+1)*.24;});glass.position.z=explode*2.25;iris.position.z=.19+explode*.6;iris.rotation.z=spin*.4;blades.forEach(({pivot,a})=>{pivot.rotation.z=a+Math.PI*.18+focus*.95;});filmGroup.rotation.y=spin*.55;frames.forEach((g,i)=>{const a=i/frames.length*Math.PI*2+spin;g.position.set(Math.cos(a)*3.3+(phone?0:1.4),Math.sin(a)*1.6,(i%2?-.8:1.1)+Math.sin(a)*.7);g.rotation.set(.15,Math.sin(a)*.65,a*.15);g.scale.setScalar(.75+explode*.23);});filmGroup.visible=filmGroup.visible&&explode>.18;camera.position.set(camX+mouse.x*.3,camY+mouse.y*.23,camZ);camera.lookAt(phone?0:current==='optics'?.2:0,0,0);renderer.render(stage,camera);}
  if(dt>30){slow++;fast=0;}else if(dt<20){fast++;slow=Math.max(0,slow-1);}if(slow>35&&pixelCap>.65){pixelCap=Math.max(.65,pixelCap*.8);slow=0;}else if(fast>180&&pixelCap<Math.min(devicePixelRatio,1.5)){pixelCap=Math.min(Math.min(devicePixelRatio,1.5),pixelCap*1.1);fast=0;}
- if(Math.abs(sceneProgress-p)>.001||mouse.distanceTo(targetMouse)>.002||current==='finale'&&sceneProgress<.8)request();else last=0;}
+ request();}
  function request(){if(!raf&&!disposed)raf=requestAnimationFrame(render);}
  addEventListener('wyldcut:frame',request);addEventListener('scroll',request,{passive:true});addEventListener('resize',request,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;attach('');}else request();});
  addEventListener('pointermove',e=>{targetMouse.set(clamp(e.clientX/innerWidth*2-1,-1,1),clamp(1-e.clientY/innerHeight*2,-1,1));if(choose())request();},{passive:true});addEventListener('pointerleave',()=>targetMouse.set(0,0));
