@@ -18,7 +18,7 @@ const heroVideo=$('#hero-video'),heroSection=$('#home');
 let heroRetryAt=0,heroPlayPending=false,heroLastTime=-1,heroLastAdvance=Date.now(),heroAttempt=0;
 function maintainHero(){
  const r=heroSection.getBoundingClientRect(),now=Date.now();
- const visible=motion&&!document.hidden&&r.bottom>0&&r.top<innerHeight&&Number($('.hero-film').style.opacity||0)>.15;
+ const visible=motion&&!document.hidden&&r.bottom>0&&r.top<innerHeight;
  if(!visible){heroVideo.pause();heroLastAdvance=now;heroLastTime=-1;return;}
  heroVideo.loop=true;heroVideo.muted=true;heroVideo.playsInline=true;heroVideo.preload='auto';
  if(Math.abs(heroVideo.currentTime-heroLastTime)>.03){heroLastTime=heroVideo.currentTime;heroLastAdvance=now;}
@@ -32,7 +32,12 @@ function maintainHero(){
  if(heroVideo.ended)heroVideo.currentTime=0;
  if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;const attempt=++heroAttempt;heroVideo.play().catch(()=>{}).finally(()=>{if(attempt===heroAttempt)heroPlayPending=false;});}
 }
+heroVideo.autoplay=true;heroVideo.defaultMuted=true;heroVideo.muted=true;heroVideo.preload='auto';
+maintainHero();
 setInterval(maintainHero,750);
+window.addEventListener('load',maintainHero);
+heroVideo.addEventListener('canplay',maintainHero);
+heroVideo.addEventListener('pause',()=>setTimeout(maintainHero,100));
 heroVideo.addEventListener('ended',maintainHero);
 document.addEventListener('visibilitychange',maintainHero);
 window.addEventListener('pageshow',maintainHero);
