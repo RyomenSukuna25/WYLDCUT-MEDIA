@@ -17,20 +17,31 @@ $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classLis
 const heroVideo=$('#hero-video'),heroSection=$('#home');
 const reelPreview=$('#reel-preview');
 const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
-function tryBackground(v){v.defaultMuted=true;v.muted=true;v.playsInline=true;v.autoplay=true;v.loop=true;if(v.paused)v.play().catch(()=>{});}
-function maintainHero(){}
+const pendingVideos=new WeakSet();
+function tryBackground(v){
+ if(document.hidden||!v.paused||pendingVideos.has(v))return;
+ v.defaultMuted=true;v.muted=true;v.playsInline=true;
+ pendingVideos.add(v);
+ Promise.resolve(v.play()).catch(()=>{}).finally(()=>pendingVideos.delete(v));
+}
+function maintainHero(){tryBackground(heroVideo);}
 backgroundVideos.forEach(v=>{
- v.controls=false;
+ v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;
  v.addEventListener('canplay',()=>tryBackground(v));
+ v.addEventListener('pause',()=>{if(!document.hidden)setTimeout(()=>tryBackground(v),350);});
+ v.addEventListener('ended',()=>{v.currentTime=0;tryBackground(v);});
+ tryBackground(v);
 });
 if(reelPreview)reelPreview.style.opacity='1';
-const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)tryBackground(e.target);});});
-backgroundVideos.forEach(v=>{observer.observe(v);tryBackground(v);});
-window.addEventListener('pageshow',()=>backgroundVideos.forEach(tryBackground));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)backgroundVideos.forEach(tryBackground);});
-function unlockBackground(){backgroundVideos.forEach(tryBackground);}
-document.addEventListener('click',unlockBackground,{capture:true,once:true});
-document.addEventListener('keydown',unlockBackground,{capture:true,once:true});
+function resumeBackground(){backgroundVideos.forEach(tryBackground);}
+window.addEventListener('pageshow',resumeBackground);
+window.addEventListener('load',resumeBackground);
+window.addEventListener('scroll',resumeBackground,{passive:true});
+document.addEventListener('visibilitychange',resumeBackground);
+document.addEventListener('pointerup',resumeBackground,{capture:true});
+document.addEventListener('click',resumeBackground,{capture:true});
+document.addEventListener('keydown',resumeBackground,{capture:true});
+setInterval(resumeBackground,1000);
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
