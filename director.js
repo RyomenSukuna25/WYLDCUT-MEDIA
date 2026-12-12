@@ -15,20 +15,22 @@ function videoControl(el,visible){if(!el)return;const should=visible&&motion&&!d
 $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ready'));v.addEventListener('error',()=>{v.dataset.failed='1';v.classList.remove('ready');});});
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
-let heroRetryAt=0,heroPlayPending=false;
+let heroRetryAt=0,heroPlayPending=false,heroLastTime=-1,heroLastAdvance=Date.now(),heroAttempt=0;
 function maintainHero(){
- const r=heroSection.getBoundingClientRect();
+ const r=heroSection.getBoundingClientRect(),now=Date.now();
  const visible=motion&&!document.hidden&&r.bottom>0&&r.top<innerHeight&&Number($('.hero-film').style.opacity||0)>.15;
- if(!visible){heroVideo.pause();return;}
- heroVideo.loop=true;heroVideo.muted=true;heroVideo.playsInline=true;
- if(heroVideo.error||heroVideo.dataset.failed){
-  if(Date.now()<heroRetryAt)return;
-  heroRetryAt=Date.now()+5000;delete heroVideo.dataset.failed;
+ if(!visible){heroVideo.pause();heroLastAdvance=now;heroLastTime=-1;return;}
+ heroVideo.loop=true;heroVideo.muted=true;heroVideo.playsInline=true;heroVideo.preload='auto';
+ if(Math.abs(heroVideo.currentTime-heroLastTime)>.03){heroLastTime=heroVideo.currentTime;heroLastAdvance=now;}
+ const stalled=now-heroLastAdvance>6500;
+ if((heroVideo.error||heroVideo.dataset.failed||stalled)&&now>=heroRetryAt){
+  heroRetryAt=now+10000;heroLastAdvance=now;delete heroVideo.dataset.failed;
+  heroPlayPending=false;heroAttempt++;
   heroVideo.src=heroVideo.dataset.src;heroVideo.load();
  }
  if(!heroVideo.getAttribute('src'))heroVideo.src=heroVideo.dataset.src;
  if(heroVideo.ended)heroVideo.currentTime=0;
- if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;heroVideo.play().catch(()=>{}).finally(()=>{heroPlayPending=false;});}
+ if(heroVideo.paused&&!heroPlayPending){heroPlayPending=true;const attempt=++heroAttempt;heroVideo.play().catch(()=>{}).finally(()=>{if(attempt===heroAttempt)heroPlayPending=false;});}
 }
 setInterval(maintainHero,750);
 heroVideo.addEventListener('ended',maintainHero);
