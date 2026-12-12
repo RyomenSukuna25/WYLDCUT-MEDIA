@@ -8,3 +8,26 @@
 .footer-world:not(.has-three)+.footer-mark{opacity:1!important}.no-motion .reel-screen{max-height:none}.reel-overlay{pointer-events:none}.reel-overlay .play{pointer-events:auto}.menu-overlay[hidden]{display:none}.word-reveal{overflow-wrap:normal}.no-motion .optics-world .iris-fallback{opacity:.25}.no-motion .service-stack{perspective:none}@media(max-height:540px) and (orientation:landscape){.chapter .pin{min-height:540px;height:540px}.service-copy h3{font-size:32px}.hero-copy h1{font-size:38px}.hero-copy{bottom:50px}}
 /* Inline showreel is decorative, never expose player chrome. */
 #reel .play{display:none!important}#reel-preview::-webkit-media-controls,#reel-preview::-webkit-media-controls-panel,#reel-preview::-webkit-media-controls-start-playback-button,#reel-preview::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
+
+/* Decorative background videos: suppress native WebKit player overlays. */
+#hero-video{pointer-events:none!important}
+#reel-preview{pointer-events:none!important}
+#mark-video{pointer-events:none!important}
+#hero-video::-webkit-media-controls{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#hero-video::-webkit-media-controls-panel{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#hero-video::-webkit-media-controls-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#hero-video::-webkit-media-controls-start-playback-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#hero-video::-webkit-media-controls-overlay-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#hero-video::-webkit-media-controls-enclosure{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls-panel{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls-start-playback-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls-overlay-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#reel-preview::-webkit-media-controls-enclosure{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls-panel{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls-start-playback-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls-overlay-play-button{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
+#mark-video::-webkit-media-controls-enclosure{display:none!important;visibility:hidden!important;opacity:0!important;-webkit-appearance:none!important;pointer-events:none!important}
