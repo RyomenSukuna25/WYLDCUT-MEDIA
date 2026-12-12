@@ -76,7 +76,7 @@ function render(name,p){
  set($('.reel-screen'),{width:lerp(base,100,spread)+'vw',height:lerp(phone?52:62,100,spread)+'%',maxHeight:'100%',transform:'scale('+(1+p2*.025)+')'});
  const x=(phone?35:110)*spread;set($('.reel-word.left'),{transform:'translate(-'+x+'%,-50%)',opacity:String(1-range(p,.25,.72))});set($('.reel-word.right'),{transform:'translate('+x+'%,-50%)',opacity:String(1-range(p,.25,.72))});
  const idx=Math.min(reelImages.length-1,Math.floor(range(p,.12,.98)*reelImages.length));
- if(idx!==reelIndex){reelIndex=idx;reelImages.forEach((im,i)=>im.style.opacity=i===idx?'1':'0');$('#reel-count').textContent=num(idx+1)+' — '+num(reelImages.length);}
+ if(reelIndex!==0){reelIndex=0;reelImages.forEach((im,i)=>im.style.opacity=i===0?'1':'0');}
  reelImages.forEach((im,i)=>{if(i===idx)im.style.transform='scale('+(1.14-.11*spread)+') translateX('+((p-.5)*3)+'%)';});
  }
  if(name==='work'){
@@ -146,7 +146,7 @@ serviceTabs.forEach((b,i)=>b.addEventListener('click',()=>{if(motion)goto($('#se
 track.addEventListener('pointerdown',e=>{if(!motion||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,p:read($('#work')),moved:false};});track.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag.moved=true;try{track.setPointerCapture(e.pointerId)}catch{}goto($('#work'),drag.p-dx/Math.max(1,track.scrollWidth-innerWidth));}});let suppressClick=false;['pointerup','pointercancel','lostpointercapture'].forEach(k=>track.addEventListener(k,()=>{if(drag?.moved){suppressClick=true;setTimeout(()=>suppressClick=false,250);}drag=null;}));
 const projectDialog=$('#project-dialog'),reelDialog=$('#reel-dialog');
 $$('.work-open').forEach(b=>b.addEventListener('click',()=>{if(suppressClick)return;$('#dialog-title').textContent=b.querySelector('h3').textContent;$('#dialog-category').textContent=b.querySelector('.work-info p').textContent;$('#dialog-image').src=b.querySelector('img').src;projectDialog.showModal();}));
-$('#play-reel').addEventListener('click',()=>{reelDialog.showModal();const v=$('#dialog-video');v.src=$('#hero-video').dataset.src;v.play().catch(()=>{$('#video-status').textContent='Stock video could not play. The concept montage is available below.';});});
+$('#play-reel')?.addEventListener('click',()=>{reelDialog.showModal();const v=$('#dialog-video');v.src=$('#hero-video').dataset.src;v.play().catch(()=>{$('#video-status').textContent='Stock video could not play. The concept montage is available below.';});});
 $('#dialog-video').addEventListener('error',()=>{$('#video-status').textContent='Stock video unavailable. Play the illustrative concept montage below.';});
 $('#montage-play').addEventListener('click',()=>{clearInterval(manualMontage);$('#dialog-video').pause();const img=$('#montage-image');img.hidden=false;let i=0;img.src=reelImages[0].src;manualMontage=setInterval(()=>{i=(i+1)%reelImages.length;img.src=reelImages[i].src;},1400);});
 $$('.dialog-close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));reelDialog.addEventListener('close',()=>{$('#dialog-video').pause();clearInterval(manualMontage);$('#montage-image').hidden=true;});
