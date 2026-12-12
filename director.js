@@ -1,8 +1,8 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),clamp=(p,a=0,b=1)=>Math.min(b,Math.max(a,p)),range=(p,a,b)=>clamp((p-a)/(b-a)),ease=p=>p*p*(3-2*p),lerp=(a,b,t)=>a+(b-a)*t;
-const root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('#motion-toggle'),sections=$$('[data-scene]'),track=$('.work-track'),workCards=$$('.work-card'),serviceCards=$$('.service-card'),serviceTabs=$$('.service-tabs button'),reelImages=$$('.reel-images img'),processSteps=$$('.process-steps article');
+const root=document.documentElement,sections=$$('[data-scene]'),track=$('.work-track'),workCards=$$('.work-card'),serviceCards=$$('.service-card'),serviceTabs=$$('.service-tabs button'),reelImages=$$('.reel-images img'),processSteps=$$('.process-steps article');
 const optics=[['01 / FOCUS','Ideas<br>in focus.','Every strong image starts with an intentional point of view.'],['02 / APERTURE','Open up<br>possibility.','Creative direction shapes what is seen, what is felt, and what stays with us.'],['03 / EXPOSURE','Bring it<br>to light.','Production turns an idea into something people can see.']];
-const frames={},state={},triggers=[];let motion=!mq.matches,scheduled=0,drag=null,serviceIndex=-1,workIndex=-1,opticIndex=-1,menuOpen=false,reelIndex=-1,manualMontage=0,lastNow=performance.now(),prevScroll=scrollY;
+const frames={},state={},triggers=[];let motion=true,scheduled=0,drag=null,serviceIndex=-1,workIndex=-1,opticIndex=-1,menuOpen=false,reelIndex=-1,manualMontage=0,lastNow=performance.now(),prevScroll=scrollY;
 const hasGSAP=!!(window.gsap&&window.ScrollTrigger);root.dataset.motionEngine=hasGSAP?'gsap-scrolltrigger':'native-fallback';if(hasGSAP)gsap.registerPlugin(ScrollTrigger);
 const set=(el,styles)=>{if(el)Object.assign(el.style,styles);};
 const num=(i,n=2)=>String(i).padStart(n,'0');
@@ -134,8 +134,8 @@ function tick(now){
  window.wyldcutMotion={enabled:true,frames,velocity};window.dispatchEvent(new Event('wyldcut:frame'));
  if(animating)request();
 }
-function setMotion(value){motion=value;clearTriggers();root.classList.toggle('no-motion',!motion);toggle.textContent=motion?'MOTION ON':'MOTION OFF';toggle.setAttribute('aria-pressed',String(motion));if(!motion)staticRender();else{sections.forEach(s=>render(s.dataset.scene,read(s)));setupTriggers();}window.wyldcutMotion={enabled:motion,frames,velocity:0};window.dispatchEvent(new Event('wyldcut:frame'));request();}
-toggle.addEventListener('click',()=>setMotion(!motion));mq.addEventListener?.('change',e=>setMotion(!e.matches));
+function setMotion(value){motion=value;clearTriggers();root.classList.toggle('no-motion',!motion);if(!motion)staticRender();else{sections.forEach(s=>render(s.dataset.scene,read(s)));setupTriggers();}window.wyldcutMotion={enabled:motion,frames,velocity:0};window.dispatchEvent(new Event('wyldcut:frame'));request();}
+
 addEventListener('scroll',request,{passive:true});addEventListener('resize',request,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)videoVisible.forEach(v=>v.pause());else{if(motion)render('opening',read($('#home')));request();}});
 function setMenu(v){menuOpen=v;$('#menu-toggle').setAttribute('aria-expanded',String(v));$('#menu-overlay').hidden=!v;root.classList.toggle('menu-open',v);if(v&&hasGSAP&&motion)gsap.from('#menu-overlay nav a',{y:28,opacity:0,stagger:.045,duration:.45,ease:'power3.out',clearProps:'all'});}
