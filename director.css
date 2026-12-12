@@ -6,3 +6,14 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Keep the closing identity readable if WebGL is unavailable. */
 .footer-world:not(.has-three)+.footer-mark{opacity:1!important}.no-motion .reel-screen{max-height:none}.reel-overlay{pointer-events:none}.reel-overlay .play{pointer-events:auto}.menu-overlay[hidden]{display:none}.word-reveal{overflow-wrap:normal}.no-motion .optics-world .iris-fallback{opacity:.25}.no-motion .service-stack{perspective:none}@media(max-height:540px) and (orientation:landscape){.chapter .pin{min-height:540px;height:540px}.service-copy h3{font-size:32px}.hero-copy h1{font-size:38px}.hero-copy{bottom:50px}}
+/* Director's Cut 004 — deliberate editorial rhythm. */
+:root{--paper:#efeee9;--black:#101110;--red:#d94b3e}
+.opening{height:255svh}.reel{height:205svh}.work{height:280svh}.services{height:265svh}.optics{height:245svh}.process{height:165svh}.finale{height:165svh}
+.title-mark{width:min(82vw,1320px)}.mark-base{opacity:.36}.mark-fill{filter:grayscale(1) brightness(1.06)}
+.hero-world{background:radial-gradient(ellipse at 50% 45%,#32363855,transparent 64%)}
+.camera-fallback{position:absolute;inset:0;background:linear-gradient(90deg,#10110f55,#10110f33),url('https://images.pexels.com/photos/8088381/pexels-photo-8088381.jpeg?auto=compress&cs=tinysrgb&w=1400') center/cover;filter:grayscale(1);opacity:.87}
+.has-three .camera-fallback{display:none}.hero-copy h1{letter-spacing:-.065em}.hero-film{filter:grayscale(.9)}
+.scroll-indicator b{animation:none}.reel-images img{transition:opacity .12s linear;transform:scale(1.025)}.work-open img{filter:grayscale(.1);transition:filter .25s}.work-open:hover img{filter:grayscale(0)}
+.service-card{box-shadow:0 10px 30px #0002}.parallax-frame img{transform:scale(1.04)}.hud{opacity:.7}.hud:hover,.hud:focus-within{opacity:1}
+.word-reveal{clip-path:none!important}.process-steps article{min-width:0}.footer-top,.footer-bottom{letter-spacing:.055em}
+@media(max-width:720px){.opening{height:225svh}.reel{height:175svh}.work{height:250svh}.services{height:240svh}.optics{height:195svh}.process{height:170svh}.finale{height:145svh}.title-mark{width:90vw}.hero-copy{bottom:78px}.hud{bottom:8px}.work-open img{filter:none}}
