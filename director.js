@@ -74,7 +74,7 @@ function render(name,p){
  const markAlpha=1-ease(range(p,.16,.37)),heroAlpha=ease(range(p,.40,.74)),worldAlpha=ease(range(p,.13,.30))*(1-ease(range(p,.49,.68)));
  set($('.title-mark'),{transform:'translate(-50%,-50%) scale('+(1+a*7.5)+') rotate('+(a*-2)+'deg)',opacity:String(markAlpha)});
  set($('.hero-film'),{opacity:String(heroAlpha),transform:'scale('+(1.25-.25*c)+')'});
- set($('.hero-world'),{opacity:String(worldAlpha)});$('.hero-world').style.setProperty('--iris',(a*170)+'deg');
+ set($('.hero-world'),{opacity:'0'});$('.hero-world').style.setProperty('--iris',(a*170)+'deg');
  set($('.hero-copy'),{opacity:String(c),transform:'translateY('+((1-c)*45)+'px)',pointerEvents:c>.6?'auto':'none'});
  $$('.hero-copy h1 i').forEach((x,i)=>set(x,{transform:'translateY('+((1-ease(range(p,.51+i*.07,.70+i*.07)))*112)+'%)'}));
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
