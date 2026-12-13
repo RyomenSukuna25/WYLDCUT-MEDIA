@@ -17,30 +17,36 @@ $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classLis
 const heroVideo=$('#hero-video'),heroSection=$('#home');
 const reelPreview=$('#reel-preview');
 const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
-const pendingVideos=new WeakSet();
+const pendingVideos=new WeakSet(),fallbacks=new WeakMap();
+function useFallback(v){
+ if(fallbacks.has(v))return;
+ const img=document.createElement('img');
+ img.alt='';img.setAttribute('aria-hidden','true');
+ img.style.cssText=v.style.cssText;
+ if(v===heroVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+ img.style.display='none';
+ v.after(img);fallbacks.set(v,img);
+ img.onload=()=>{v.style.display='none';v.pause();img.style.display='block';};
+ img.onerror=()=>{img.remove();fallbacks.delete(v);};
+ img.src=v.dataset.fallback;
+}
 function tryBackground(v){
- if(document.hidden||!v.paused||pendingVideos.has(v))return;
+ if(document.hidden||fallbacks.has(v)||!v.paused||pendingVideos.has(v))return;
  v.defaultMuted=true;v.muted=true;v.playsInline=true;
  pendingVideos.add(v);
- Promise.resolve(v.play()).catch(()=>{}).finally(()=>pendingVideos.delete(v));
+ Promise.resolve(v.play()).catch(e=>{if(e.name==='NotAllowedError'||e.name==='NotSupportedError')useFallback(v);}).finally(()=>pendingVideos.delete(v));
 }
 function maintainHero(){tryBackground(heroVideo);}
 backgroundVideos.forEach(v=>{
  v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;
  v.addEventListener('canplay',()=>tryBackground(v));
- v.addEventListener('pause',()=>{if(!document.hidden)setTimeout(()=>tryBackground(v),350);});
- v.addEventListener('ended',()=>{v.currentTime=0;tryBackground(v);});
+ v.addEventListener('error',()=>useFallback(v));
  tryBackground(v);
 });
-if(reelPreview)reelPreview.style.opacity='1';
 function resumeBackground(){backgroundVideos.forEach(tryBackground);}
 window.addEventListener('pageshow',resumeBackground);
-window.addEventListener('load',resumeBackground);
 window.addEventListener('scroll',resumeBackground,{passive:true});
 document.addEventListener('visibilitychange',resumeBackground);
-document.addEventListener('pointerup',resumeBackground,{capture:true});
-document.addEventListener('click',resumeBackground,{capture:true});
-document.addEventListener('keydown',resumeBackground,{capture:true});
 setInterval(resumeBackground,1000);
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
