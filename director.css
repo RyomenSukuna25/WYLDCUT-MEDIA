@@ -11,3 +11,6 @@
 
 /* Opening only: omit lens overlay, retain optical journey. */
 #home #hero-world{display:none!important}
+
+/* Prevent layout changes from shifting the opening scroll position. */
+html,body{overflow-anchor:none}
