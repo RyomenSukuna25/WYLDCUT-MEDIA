@@ -28,7 +28,7 @@ function useFallback(v){
  v.after(img);fallbacks.set(v,img);
  img.onload=()=>{v.style.display='none';v.pause();img.style.display='block';};
  img.onerror=()=>{img.remove();fallbacks.delete(v);};
- img.src=v.dataset.fallback;
+ img.src=v.dataset.fallback;if(img.complete&&img.naturalWidth)img.onload();
 }
 function tryBackground(v){
  if(document.hidden||fallbacks.has(v)||!v.paused||pendingVideos.has(v))return;
@@ -48,6 +48,22 @@ window.addEventListener('pageshow',resumeBackground);
 window.addEventListener('scroll',resumeBackground,{passive:true});
 document.addEventListener('visibilitychange',resumeBackground);
 setInterval(resumeBackground,1000);
+// Detect stalled media even when the browser reports paused=false.
+const playbackHealth=new WeakMap();
+setInterval(()=>{
+ if(document.hidden)return;
+ backgroundVideos.forEach(v=>{
+  if(fallbacks.has(v))return;
+  const rect=v.getBoundingClientRect();
+  if(rect.bottom<=0||rect.top>=innerHeight){playbackHealth.delete(v);return;}
+  const t=v.currentTime,old=playbackHealth.get(v);
+  const stalled=old&&Math.abs(t-old.time)<.02;
+  const count=stalled?old.count+1:0;
+  playbackHealth.set(v,{time:t,count});
+  if(count===2){try{v.currentTime=Math.min(t+.05,Math.max(0,(v.duration||t+1)-.1));}catch{}tryBackground(v);}
+  if(count>=4)useFallback(v);
+ });
+},1000);
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
