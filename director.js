@@ -147,5 +147,17 @@ $('#montage-play').addEventListener('click',()=>{clearInterval(manualMontage);$(
 $$('.dialog-close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));reelDialog.addEventListener('close',()=>{$('#dialog-video').pause();clearInterval(manualMontage);$('#montage-image').hidden=true;});
 $('#enquiry').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);const txt=['WYLDCUT MEDIA enquiry draft','Name: '+d.get('name'),'Email: '+d.get('email'),'Company: '+d.get('company'),'Type: '+d.getAll('type').join(', '),'Project: '+d.get('project')].join('\n');const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='wyldcut-enquiry.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('#form-status').textContent='Enquiry draft saved. No email was sent.';});
 const start=performance.now();setInterval(()=>{const t=(performance.now()-start)/1000;$('#timecode').textContent=num(Math.floor(t/3600))+':'+num(Math.floor(t/60)%60)+':'+num(Math.floor(t)%60)+':'+num(Math.floor(t*24)%24);},100);
-setMotion(motion);request();document.fonts?.ready.then(()=>{if(hasGSAP&&motion)ScrollTrigger.refresh();request();});
+setMotion(motion);request();
+// Opening titles are scroll-driven; advance once on an idle fresh visit.
+if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ let cancelled=false;
+ const cancel=()=>{cancelled=true;};
+ ['wheel','touchstart','pointerdown','keydown'].forEach(type=>window.addEventListener(type,cancel,{once:true,passive:true}));
+ setTimeout(()=>{
+  if(cancelled||document.hidden||scrollY>8||!motion)return;
+  const target=heroSection.getBoundingClientRect().top+scrollY+distance(heroSection)*.90;
+  window.scrollTo({top:target,behavior:'smooth'});
+ },2200);
+}
+document.fonts?.ready.then(()=>{if(hasGSAP&&motion)ScrollTrigger.refresh();request();});
 })();
