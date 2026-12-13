@@ -16,14 +16,15 @@ $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classLis
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
 const reelPreview=$('#reel-preview');
-const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
+const markVideo=$('#mark-video');
+const backgroundVideos=[heroVideo,reelPreview,markVideo].filter(Boolean);
 const pendingVideos=new WeakSet(),fallbacks=new WeakMap();
 function useFallback(v){
  if(fallbacks.has(v))return;
  const img=document.createElement('img');
  img.alt='';img.setAttribute('aria-hidden','true');
  img.style.cssText=v.style.cssText;
- if(v===heroVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+ if(v===heroVideo||v===markVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
  img.style.display='none';
  v.after(img);fallbacks.set(v,img);
  img.onload=()=>{v.style.display='none';v.pause();img.style.display='block';};
@@ -38,6 +39,7 @@ function tryBackground(v){
 }
 function maintainHero(){tryBackground(heroVideo);}
 backgroundVideos.forEach(v=>{
+ if(v.readyState>=2)v.classList.add('ready');
  v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;
  v.addEventListener('canplay',()=>tryBackground(v));
  v.addEventListener('error',()=>useFallback(v));
@@ -80,7 +82,7 @@ function render(name,p){
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
- const section=$('#home');videoControl($('#mark-video'),markAlpha>.2&&isNear(section));maintainHero();
+ const section=$('#home');if(markAlpha>.2&&isNear(section))tryBackground(markVideo);maintainHero();
  }
  if(name==='reel'){
  const spread=ease(range(p,.08,.67)),p2=ease(range(p,.65,1)),base=phone?45:30;
@@ -123,7 +125,7 @@ function staticRender(){
  serviceCards.forEach(c=>set(c,{visibility:'visible',opacity:'1',transform:'none',zIndex:'auto'}));activateService(0);activateWork(0);activateOptic(0);
  set($('.reel-images img'),{opacity:'1'});reelImages.slice(1).forEach(im=>im.style.opacity='0');reelIndex=-1;
  $$('.word-reveal,.parallax-frame img,.cta-line,.process-steps article').forEach(e=>{e.style.removeProperty('clip-path');e.style.removeProperty('transform');e.style.removeProperty('opacity');});
- maintainHero();videoControl($('#mark-video'),false);
+ maintainHero();
 }
 function setupTriggers(){if(!hasGSAP)return;sections.forEach(sec=>{const name=sec.dataset.scene,s={p:read(sec)};state[name]=s;
  const anim=gsap.fromTo(s,{p:0},{p:1,duration:1,ease:'none',paused:true,immediateRender:false,onUpdate:()=>{if(motion&&isNear(sec)){render(name,s.p);request();}}});
@@ -141,7 +143,7 @@ function tick(now){
  $$('.word-reveal').forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const v=ease(range(1-r.top/innerHeight,.06,.55));set(e,{clipPath:'inset(0 0 '+(1-v)*100+'% 0)',transform:'translateY('+((1-v)*28)+'px)',opacity:String(.3+.7*v)});}else if(r.bottom<=0)set(e,{clipPath:'inset(0)',transform:'none',opacity:'1'});});
  $$('.parallax-frame img').forEach(im=>{const r=im.parentElement.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const p=clamp((innerHeight-r.top)/(innerHeight+r.height));set(im,{transform:'translate3d(0,'+((p-.5)*10)+'%,0) scale(1.16)'});}});
  const cta=$('.cta'),r=cta.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const p=ease(clamp((innerHeight-r.top)/(innerHeight+r.height))),m=(1-p)*(innerWidth<=720?32:110);set($('.cta-line'),{transform:'translateX('+(-m)+'px)'});set($('.cta-line.second'),{transform:'translateX('+m+'px)'});}
- if(!isNear($('#home'))){maintainHero();videoControl($('#mark-video'),false);}
+ if(!isNear($('#home'))){maintainHero();}
  window.wyldcutMotion={enabled:true,frames,velocity};window.dispatchEvent(new Event('wyldcut:frame'));
  if(animating)request();
 }
