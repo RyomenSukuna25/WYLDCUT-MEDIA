@@ -16,15 +16,14 @@ $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classLis
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
 const reelPreview=$('#reel-preview');
-const markVideo=$('#mark-video');
-const backgroundVideos=[heroVideo,reelPreview,markVideo].filter(Boolean);
+const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
 const pendingVideos=new WeakSet(),fallbacks=new WeakMap();
 function useFallback(v){
  if(fallbacks.has(v))return;
  const img=document.createElement('img');
  img.alt='';img.setAttribute('aria-hidden','true');
  img.style.cssText=v.style.cssText;
- if(v===heroVideo||v===markVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+ if(v===heroVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
  img.style.display='none';
  v.after(img);fallbacks.set(v,img);
  img.onload=()=>{v.style.display='none';v.pause();img.style.display='block';};
@@ -82,7 +81,7 @@ function render(name,p){
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
- const section=$('#home');if(markAlpha>.2&&isNear(section))tryBackground(markVideo);maintainHero();
+ const section=$('#home');maintainHero();
  }
  if(name==='reel'){
  const spread=ease(range(p,.08,.67)),p2=ease(range(p,.65,1)),base=phone?45:30;
