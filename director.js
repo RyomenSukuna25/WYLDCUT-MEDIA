@@ -16,23 +16,25 @@ $$('video[data-src]').forEach(v=>{v.addEventListener('loadeddata',()=>v.classLis
 // Keep the existing hero footage looping even when scroll animation is idle.
 const heroVideo=$('#hero-video'),heroSection=$('#home');
 const reelPreview=$('#reel-preview');
-const backgroundVideos=[heroVideo,reelPreview].filter(Boolean);
+const markVideo=$('#mark-video');
+const backgroundVideos=[heroVideo,reelPreview,markVideo].filter(Boolean);
 const pendingVideos=new WeakSet(),fallbacks=new WeakMap();
 function useFallback(v){
  if(fallbacks.has(v))return;
  const img=document.createElement('img');
  img.alt='';img.setAttribute('aria-hidden','true');
  img.style.cssText=v.style.cssText;
- if(v===heroVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+ if(v===heroVideo||v===markVideo)img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
  img.style.display='none';
  v.after(img);fallbacks.set(v,img);
  img.onload=()=>{v.style.display='none';v.pause();img.style.display='block';};
  img.onerror=()=>{img.remove();fallbacks.delete(v);};
  img.src=v.dataset.fallback;if(img.complete&&img.naturalWidth)img.onload();
 }
-function mediaNear(v){return !document.hidden&&isNear(v===heroVideo?heroSection:$('#showreel')||v.closest('[data-scene]'));}
+function mediaNear(v){if(document.hidden)return false;const p=frames.opening??0;if(v===markVideo)return isNear(heroSection)&&p<.48;if(v===heroVideo)return isNear(heroSection)&&p>.10;return isNear(v.closest('[data-scene]'));}
 function tryBackground(v){
- if(!mediaNear(v)){if(!v.paused)v.pause();return;}
+ if(!mediaNear(v)){if(!v.paused)v.pause();const img=fallbacks.get(v);if(img)img.style.visibility='hidden';return;}
+ const img=fallbacks.get(v);if(img)img.style.visibility='visible';
  if(document.hidden||fallbacks.has(v)||!v.paused||pendingVideos.has(v))return;
  v.defaultMuted=true;v.muted=true;v.playsInline=true;
  pendingVideos.add(v);
@@ -83,6 +85,7 @@ function render(name,p){
  $$('.hero-copy h1 i').forEach((x,i)=>set(x,{transform:'translateY('+((1-ease(range(p,.51+i*.07,.70+i*.07)))*112)+'%)'}));
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
+ resumeBackground();
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
  
  }
