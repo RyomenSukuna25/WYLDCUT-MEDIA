@@ -45,6 +45,7 @@ backgroundVideos.forEach(v=>{
  if(v.readyState>=2)v.classList.add('ready');
  v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=false;v.loop=true;v.playsInline=true;
  v.addEventListener('canplay',()=>tryBackground(v));
+ v.addEventListener('playing',()=>v.classList.add('ready'));
  v.addEventListener('error',()=>useFallback(v));
  tryBackground(v);
 });
@@ -53,23 +54,7 @@ window.addEventListener('pageshow',resumeBackground);
 let mediaScheduled=false;
 window.addEventListener('scroll',()=>{if(!mediaScheduled){mediaScheduled=true;requestAnimationFrame(()=>{mediaScheduled=false;resumeBackground();});}},{passive:true});
 document.addEventListener('visibilitychange',resumeBackground);
-setInterval(resumeBackground,2000);
-// Detect stalled media even when the browser reports paused=false.
-const playbackHealth=new WeakMap();
-setInterval(()=>{
- if(document.hidden)return;
- backgroundVideos.forEach(v=>{
-  if(fallbacks.has(v)||!mediaNear(v))return;
-  const rect=v.getBoundingClientRect();
-  if(rect.bottom<=0||rect.top>=innerHeight){playbackHealth.delete(v);return;}
-  const t=v.currentTime,old=playbackHealth.get(v);
-  const stalled=old&&Math.abs(t-old.time)<.02;
-  const count=stalled?old.count+1:0;
-  playbackHealth.set(v,{time:t,count});
-  if(count===2){try{v.currentTime=Math.min(t+.05,Math.max(0,(v.duration||t+1)-.1));}catch{}tryBackground(v);}
-  if(count>=4)useFallback(v);
- });
-},1000);
+
 function activateService(i){if(i===serviceIndex)return;serviceIndex=i;serviceTabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#service-count').textContent=num(i+1)+' / 03';}
 function activateWork(i){if(i===workIndex)return;workIndex=i;$('#work-count').textContent=num(i+1)+' / '+num(workCards.length);workCards.forEach((c,j)=>c.classList.toggle('current',j===i));}
 function activateOptic(i){if(i===opticIndex)return;opticIndex=i;$('#optic-number').textContent=optics[i][0];$('#optic-title').innerHTML=optics[i][1];$('#optic-description').textContent=optics[i][2];}
@@ -85,7 +70,6 @@ function render(name,p){
  $$('.hero-copy h1 i').forEach((x,i)=>set(x,{transform:'translateY('+((1-ease(range(p,.51+i*.07,.70+i*.07)))*112)+'%)'}));
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
- resumeBackground();
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
  
  }
