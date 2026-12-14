@@ -30,7 +30,9 @@ function useFallback(v){
  img.onerror=()=>{img.remove();fallbacks.delete(v);};
  img.src=v.dataset.fallback;if(img.complete&&img.naturalWidth)img.onload();
 }
+function mediaNear(v){return !document.hidden&&isNear(v===heroVideo?heroSection:$('#showreel')||v.closest('[data-scene]'));}
 function tryBackground(v){
+ if(!mediaNear(v)){if(!v.paused)v.pause();return;}
  if(document.hidden||fallbacks.has(v)||!v.paused||pendingVideos.has(v))return;
  v.defaultMuted=true;v.muted=true;v.playsInline=true;
  pendingVideos.add(v);
@@ -39,22 +41,23 @@ function tryBackground(v){
 function maintainHero(){tryBackground(heroVideo);}
 backgroundVideos.forEach(v=>{
  if(v.readyState>=2)v.classList.add('ready');
- v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;
+ v.controls=false;v.defaultMuted=true;v.muted=true;v.autoplay=false;v.loop=true;v.playsInline=true;
  v.addEventListener('canplay',()=>tryBackground(v));
  v.addEventListener('error',()=>useFallback(v));
  tryBackground(v);
 });
 function resumeBackground(){backgroundVideos.forEach(tryBackground);}
 window.addEventListener('pageshow',resumeBackground);
-window.addEventListener('scroll',resumeBackground,{passive:true});
+let mediaScheduled=false;
+window.addEventListener('scroll',()=>{if(!mediaScheduled){mediaScheduled=true;requestAnimationFrame(()=>{mediaScheduled=false;resumeBackground();});}},{passive:true});
 document.addEventListener('visibilitychange',resumeBackground);
-setInterval(resumeBackground,1000);
+setInterval(resumeBackground,2000);
 // Detect stalled media even when the browser reports paused=false.
 const playbackHealth=new WeakMap();
 setInterval(()=>{
  if(document.hidden)return;
  backgroundVideos.forEach(v=>{
-  if(fallbacks.has(v))return;
+  if(fallbacks.has(v)||!mediaNear(v))return;
   const rect=v.getBoundingClientRect();
   if(rect.bottom<=0||rect.top>=innerHeight){playbackHealth.delete(v);return;}
   const t=v.currentTime,old=playbackHealth.get(v);
@@ -72,8 +75,8 @@ function render(name,p){
  p=clamp(p);frames[name]=p;const phone=innerWidth<=720;
  if(name==='opening'){
  const a=ease(range(p,.05,.38)),b=ease(range(p,.24,.62)),c=ease(range(p,.46,.86));
- const markAlpha=1-ease(range(p,.16,.37)),heroAlpha=ease(range(p,.40,.74)),worldAlpha=ease(range(p,.13,.30))*(1-ease(range(p,.49,.68)));
- set($('.title-mark'),{transform:'translate(-50%,-50%) scale('+(1+a*7.5)+') rotate('+(a*-2)+'deg)',opacity:String(markAlpha)});
+ const markAlpha=1-ease(range(p,.20,.48)),heroAlpha=ease(range(p,.12,.40)),worldAlpha=ease(range(p,.13,.30))*(1-ease(range(p,.49,.68)));
+ set($('.title-mark'),{transform:'translate(-50%,-50%) scale('+(1+a*3.5)+') rotate('+(a*-2)+'deg)',opacity:String(markAlpha),visibility:markAlpha<.005?'hidden':'visible'});
  set($('.hero-film'),{opacity:String(heroAlpha),transform:'scale('+(1.25-.25*c)+')'});
  set($('.hero-world'),{opacity:'0'});$('.hero-world').style.setProperty('--iris',(a*170)+'deg');
  set($('.hero-copy'),{opacity:String(c),transform:'translateY('+((1-c)*45)+'px)',pointerEvents:c>.6?'auto':'none'});
@@ -81,7 +84,7 @@ function render(name,p){
  $('#scene-caption').textContent=p<.25?'01 / OPENING TITLES':p<.60?'02 / THROUGH THE LENS':'03 / THE STUDIO';
  $('#hero-progress').textContent=num(Math.round(p*100))+'%';
  const scrollCue=$('.scroll-indicator');scrollCue.style.opacity=String(1-range(p,.7,1));
- const section=$('#home');maintainHero();
+ 
  }
  if(name==='reel'){
  const spread=ease(range(p,.08,.67)),p2=ease(range(p,.65,1)),base=phone?45:30;
@@ -142,7 +145,7 @@ function tick(now){
  $$('.word-reveal').forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const v=ease(range(1-r.top/innerHeight,.06,.55));set(e,{clipPath:'inset(0 0 '+(1-v)*100+'% 0)',transform:'translateY('+((1-v)*28)+'px)',opacity:String(.3+.7*v)});}else if(r.bottom<=0)set(e,{clipPath:'inset(0)',transform:'none',opacity:'1'});});
  $$('.parallax-frame img').forEach(im=>{const r=im.parentElement.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const p=clamp((innerHeight-r.top)/(innerHeight+r.height));set(im,{transform:'translate3d(0,'+((p-.5)*10)+'%,0) scale(1.16)'});}});
  const cta=$('.cta'),r=cta.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){const p=ease(clamp((innerHeight-r.top)/(innerHeight+r.height))),m=(1-p)*(innerWidth<=720?32:110);set($('.cta-line'),{transform:'translateX('+(-m)+'px)'});set($('.cta-line.second'),{transform:'translateX('+m+'px)'});}
- if(!isNear($('#home'))){maintainHero();}
+ 
  window.wyldcutMotion={enabled:true,frames,velocity};window.dispatchEvent(new Event('wyldcut:frame'));
  if(animating)request();
 }
